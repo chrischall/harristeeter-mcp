@@ -1,17 +1,11 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { toolAnnotations, todayIso, IsoDate } from '@chrischall/mcp-utils';
+import { toolAnnotations, todayIso, shiftIsoDate, IsoDate } from '@chrischall/mcp-utils';
 import type { HtClient } from '../client.js';
 import { pendingOrders, receiptDetail } from '../api/orders.js';
 import { minifiedResult, McpToolError } from '@chrischall/mcp-utils';
 import { viewArg, viewResponse } from '../view.js';
 import { foodMeta } from './hints.js';
-
-function daysAgo(iso: string, n: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - n);
-  return d.toISOString().slice(0, 10);
-}
 
 export function registerOrderTools(server: McpServer, client: HtClient): void {
   server.registerTool(
@@ -30,7 +24,7 @@ export function registerOrderTools(server: McpServer, client: HtClient): void {
     },
     async ({ startDate, endDate, page, pageSize, view }) => {
       const end = endDate ?? todayIso();
-      const start = startDate ?? daysAgo(end, 365);
+      const start = startDate ?? shiftIsoDate(end, -365);
       const res = await client.purchaseHistory({ startDate: start, endDate: end, page: page ?? 1, pageSize: pageSize ?? 10 });
       return viewResponse(view, res, (d) => {
         const r = d as typeof res;

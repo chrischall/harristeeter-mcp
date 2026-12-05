@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { toolAnnotations, minifiedResult } from '@chrischall/mcp-utils';
+import { toolAnnotations, minifiedResult, messageOf } from '@chrischall/mcp-utils';
 import type { HtClient } from '../client.js';
 import { KrogerApi, compactApiProduct, configuredLocationId } from '../api/kroger.js';
 import { resolveStore, lookupStore, saveChosenStore, readStoreFile } from '../store.js';
@@ -177,7 +177,7 @@ export function registerProductTools(server: McpServer, client: HtClient, kroger
       } catch (err) {
         // As in 0.2.0, fail when the bridge was the only thing to report.
         if (!kroger.configured) throw err;
-        browserError = (err as Error).message;
+        browserError = messageOf(err);
       }
       let search: unknown = null;
       if (kroger.configured) {

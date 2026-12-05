@@ -16,7 +16,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { McpToolError, readEnvVar, writeFileSafe } from '@chrischall/mcp-utils';
+import { McpToolError, messageOf, readEnvVar, writeFileSafe } from '@chrischall/mcp-utils';
 import { configuredLocationId, type KrogerApi } from './api/kroger.js';
 
 export interface StoreRecord {
@@ -79,7 +79,7 @@ export async function rememberBrowserStore(rec: { locationId: string; name?: str
     await writeStoreFile(f);
   } catch (err) {
     // Remembering is an optimisation; a read-only $HOME must not fail the tool.
-    process.stderr.write(`[harristeeter-mcp] could not remember the browser store: ${(err as Error).message}\n`);
+    process.stderr.write(`[harristeeter-mcp] could not remember the browser store: ${messageOf(err)}\n`);
   }
 }
 

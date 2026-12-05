@@ -1,6 +1,17 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { toolAnnotations, minifiedResult, McpToolError, IsoDate, confirmWrite, confirmTokenParam, CONFIRM_FLOW_SENTENCE } from '@chrischall/mcp-utils';
+import {
+  toolAnnotations,
+  minifiedResult,
+  McpToolError,
+  IsoDate,
+  confirmWrite,
+  confirmTokenParam,
+  CONFIRM_FLOW_SENTENCE,
+  normalizeTime,
+  toIsoWithOffset,
+  zonedWallTimeToInstant,
+} from '@chrischall/mcp-utils';
 import type { ServerContext } from '@modelcontextprotocol/server';
 import type { HtClient } from '../client.js';
 import { rxSession, patients, prescriptions, rxProfile, stageRefill } from '../api/rx.js';
@@ -33,23 +44,9 @@ function compactRx(r: Rec) {
 
 /** "2026-11-13" + "3:30 PM" in an IANA zone → "2026-11-13T15:30:00-05:00" (the site's moment-tz format()). */
 export function pharmacyPickupTime(date: string, time: string, timeZone: string): string {
-  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
-  if (!m) throw new McpToolError(`Invalid pickup time "${time}" — use e.g. "3:30 PM".`);
-  let h = Number(m[1]) % 12;
-  if (m[3]!.toUpperCase() === 'PM') h += 12;
-  const local = `${date}T${String(h).padStart(2, '0')}:${m[2]}:00`;
-  // Offset of that wall-clock time in the zone: format the UTC guess back in the zone.
-  const guess = new Date(`${local}Z`);
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      .formatToParts(guess)
-      .map((p) => [p.type, p.value]),
-  );
-  const asZone = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
-  const offsetMin = Math.round((asZone - guess.getTime()) / 60000);
-  const sign = offsetMin < 0 ? '-' : '+';
-  const abs = Math.abs(offsetMin);
-  return `${local}${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+  const hhmm = /\s*(AM|PM)$/i.test(time.trim()) ? normalizeTime(time) : undefined;
+  if (!hhmm) throw new McpToolError(`Invalid pickup time "${time}" — use e.g. "3:30 PM".`);
+  return toIsoWithOffset(zonedWallTimeToInstant(`${date}T${hhmm}:00`, timeZone), timeZone);
 }
 
 export function registerPharmacyTools(server: McpServer, client: HtClient): void {
