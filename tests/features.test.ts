@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { confirmPreview, createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 import { makeClient, PREFS } from './helpers/stub.js';
 import type { Route } from './helpers/stub.js';
 import { listCoupons, clipCoupon, fuelPoints } from '../src/api/savings.js';
@@ -250,9 +250,8 @@ describe('prescription refill', () => {
     const { client, calls } = rxSite(REFILLABLE);
     const h = await createTestHarness((s) => registerPharmacyTools(s, client));
     const args = { rxNumber: '555', pickupDate: '2030-01-15', pickupTime: '3:30 PM' };
-    const preview = JSON.stringify(await h.callTool('ht_rx_request_refill', args)).replace(/\\"/g, '"');
+    const { confirmToken: token } = await confirmPreview(h, 'ht_rx_request_refill', args);
     expect(calls.some((c) => c.path === '/rx/api/orders-stage')).toBe(false);
-    const token = /"confirmToken"\s*:\s*"([^"]+)"/.exec(preview)![1];
     await h.callTool('ht_rx_request_refill', { ...args, confirmToken: token });
     await h.close();
     const post = calls.find((c) => c.path === '/rx/api/orders-stage')!;
@@ -356,8 +355,7 @@ describe('Order Ahead response handling (follow-up #3)', () => {
     });
     const h = await createTestHarness((s) => registerOrderAheadTools(s, client));
     const args = { date: '2030-01-01', time: '10:15 AM', items: [{ productId: PRODUCT.ProductId, quantity: 1 }] };
-    const preview = JSON.stringify(await h.callTool('ht_oa_place_order', args)).replace(/\\"/g, '"');
-    const token = /"confirmToken"\s*:\s*"([^"]+)"/.exec(preview)![1];
+    const { confirmToken: token } = await confirmPreview(h, 'ht_oa_place_order', args);
     const res = await h.callTool('ht_oa_place_order', { ...args, confirmToken: token });
     await h.close();
     expect(res.isError).not.toBe(true);
