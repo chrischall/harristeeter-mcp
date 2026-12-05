@@ -18,13 +18,13 @@
       "environmentVariables": [
         {
           "name": "HARRISTEETER_WS_PORT",
-          "description": "Override the fetchproxy WebSocket port (default 37149).",
+          "description": "Override the fetchproxy WebSocket port (default: FETCHPROXY_WS_PORT, else 37149).",
           "isRequired": false,
           "format": "string"
         },
         {
           "name": "HARRISTEETER_DEBUG",
-          "description": "Set to 1 for verbose bridge logging to stderr.",
+          "description": "Set to 1 (or true/yes/on) for bridge lifecycle logging to stderr.",
           "isRequired": false,
           "format": "string"
         },
