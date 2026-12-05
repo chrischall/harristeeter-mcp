@@ -15,9 +15,9 @@ only a real browser. Every request therefore runs inside **your own signed-in ha
 tab** through the ContextMint Bridge extension (the fetchproxy bridge), reusing your session.
 There are no credentials to configure.
 
-1. Install ContextMint Bridge — from the Chrome Web Store, or for Safari the App Store (both list
-   it as ContextMint Bridge); the [release zips](https://github.com/nullnet-app/contextmint-bridge/releases)
-   loaded unpacked remain the fallback — and sign in at https://www.harristeeter.com.
+1. Install ContextMint Bridge from its [releases page](https://github.com/nullnet-app/contextmint-bridge/releases)
+   (the bridge repo's README has the sideload steps; the Chrome Web Store and App Store listings
+   aren't public yet), and sign in at https://www.harristeeter.com.
 2. Add the server (below) and call `ht_healthcheck`.
 3. Approve the 8-digit pair code it shows in the extension popup, once.
 
