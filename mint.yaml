@@ -14,11 +14,11 @@ env:
   - name: HARRISTEETER_WS_PORT
     required: false
     help: >-
-      Override the fetchproxy WebSocket port (default 37149).
+      Override the fetchproxy WebSocket port (default: FETCHPROXY_WS_PORT, else 37149).
   - name: HARRISTEETER_DEBUG
     required: false
     help: >-
-      Set to 1 for verbose bridge logging to stderr.
+      Set to 1 (or true/yes/on) for bridge lifecycle logging to stderr.
   - name: MCP_USER_TZ
     required: false
     help: >-

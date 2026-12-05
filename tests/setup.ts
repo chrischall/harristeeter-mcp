@@ -1,16 +1,12 @@
 // Every test gets a fresh, empty state dir — never the real ~/.harristeeter-mcp.
-import { beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
+import { isolateStateDir, installHomeLeakGuard } from '@chrischall/mcp-utils/test';
 
-let dir: string | undefined;
-beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'ht-state-'));
-  process.env.HARRISTEETER_STATE_DIR = dir;
+// The env value is computed before EACH test, so each gets its own empty
+// subdirectory of the per-file temp dir (removed after the file).
+const { realHome } = isolateStateDir({
+  prefix: 'ht-state-',
+  env: { HARRISTEETER_STATE_DIR: (dir) => mkdtempSync(join(dir, 'test-')) },
 });
-afterEach(() => {
-  if (dir && dir.startsWith(tmpdir())) rmSync(dir, { recursive: true, force: true });
-  dir = undefined;
-  delete process.env.HARRISTEETER_STATE_DIR;
-});
+installHomeLeakGuard({ home: realHome, stateDirs: ['.harristeeter-mcp'] });

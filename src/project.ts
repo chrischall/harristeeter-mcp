@@ -2,9 +2,9 @@
 // undefined when the record does not have the shape it reads, so the view kit
 // hands back the raw record instead of a half-empty one.
 
-type Rec = Record<string, unknown>;
-const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {});
-const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
+import { asRecord, asString as str, type JsonRecord as Rec } from '@chrischall/mcp-utils';
+
+const rec = (v: unknown): Rec => asRecord(v) ?? {};
 
 /** "USD 4.69" → 4.69 */
 export function usd(v: unknown): number | undefined {

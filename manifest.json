@@ -6,7 +6,7 @@
   "version": "0.3.0",
   "description": "Harris Teeter for Claude — groceries, cart, pickup, coupons, weekly ad, recipes, lists, Order Ahead and pharmacy",
   "author": {
-    "name": "Chris Chall",
+    "name": "Chris Hall",
     "email": "chris.c.hall@gmail.com",
     "url": "https://github.com/chrischall"
   },
@@ -204,13 +204,13 @@
     "harristeeter_ws_port": {
       "type": "string",
       "title": "fetchproxy port (advanced)",
-      "description": "Override the fetchproxy concentrator port (default 37149). The whole fetchproxy fleet shares 37149 and the ContextMint Bridge extension dials that one port, so change this only if you know why.",
+      "description": "Override the fetchproxy concentrator port (default: FETCHPROXY_WS_PORT, else 37149). The whole fetchproxy fleet shares 37149 and the ContextMint Bridge extension dials that one port, so change this only if you know why.",
       "required": false
     },
     "harristeeter_debug": {
       "type": "string",
       "title": "Debug logging",
-      "description": "Set to 1 for verbose bridge logging to stderr.",
+      "description": "Set to 1 (or true/yes/on) for bridge lifecycle logging to stderr.",
       "required": false
     },
     "mcp_user_tz": {

@@ -1,9 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { registerBridgeHealthcheckTool } from '@chrischall/mcp-utils/fetchproxy';
 import type { HtClient } from '../client.js';
-import type { FetchproxyTransport } from '../transport-fetchproxy.js';
+import type { HtBridgeTransport } from '../transport-fetchproxy.js';
 
-export function registerHealthcheckTools(server: McpServer, client: HtClient, transport: FetchproxyTransport): void {
+export function registerHealthcheckTools(server: McpServer, client: HtClient, transport: HtBridgeTransport): void {
   registerBridgeHealthcheckTool({
     server,
     prefix: 'ht',

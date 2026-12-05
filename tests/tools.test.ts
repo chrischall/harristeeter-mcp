@@ -1,6 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
+import { join } from 'node:path';
+import {
+  annotationProblems,
+  checkManifestRoster,
+  confirmPreview,
+  createTestHarness,
+  expectMintHintContract,
+  listRegisteredTools,
+  mintHintReport,
+  parseToolResult,
+} from '@chrischall/mcp-utils/test';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { registerProductTools } from '../src/tools/products.js';
 import { registerCartTools } from '../src/tools/cart.js';
@@ -14,6 +23,8 @@ import { registerPharmacyTools } from '../src/tools/pharmacy.js';
 import type { HtClient } from '../src/client.js';
 import { makeClient, PREFS, CART, TIMESLOTS, SLOT, product } from './helpers/stub.js';
 import type { Route } from './helpers/stub.js';
+
+const ROOT = join(import.meta.dirname, '..');
 
 const PROFILE = {
   data: {
@@ -138,46 +149,32 @@ const WRITES = new Set(['ht_set_store', 'ht_add_to_shopping_list', 'ht_remove_fr
 describe('served tool list', () => {
   it('every tool is hinted, annotated and in manifest.json', async () => {
     const { client } = fakeSite();
-    const h = await createTestHarness((s) => registerAll(s, client));
-    const { tools } = await h.client.listTools();
-    await h.close();
+    const tools = await listRegisteredTools((s) => registerAll(s, client));
     expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(EXPECTED_INTENTS).sort());
 
+    // Fleet rules: annotation hints, and the _meta.mint contract (no read is canonical yet).
+    expect(annotationProblems(tools)).toEqual([]);
+    expectMintHintContract(tools, { prefix: 'ht' });
+    expect(mintHintReport(tools, { prefix: 'ht' }).canonical).toEqual([]);
+
+    // This repo's decisions: the intent table, the group, and which writes are destructive.
     for (const t of tools) {
-      const m = (t._meta as { mint?: Record<string, unknown> })?.mint;
+      const m = (t._meta as { mint?: { domain?: string; intent?: string } } | undefined)?.mint;
       expect(m?.domain, t.name).toBe(t.name.startsWith('ht_rx_') ? 'health' : 'food');
       expect(m?.intent, t.name).toBe(EXPECTED_INTENTS[t.name]);
-      expect(m?.canonical, t.name).toBeUndefined();
-      for (const a of (m?.aliases as string[] | undefined) ?? []) expect(a, t.name).toBe(a.toLowerCase());
-      expect(((m?.aliases as string[]) ?? []).length).toBeLessThanOrEqual(8);
-
       const ann = t.annotations ?? {};
-      if (WRITES.has(t.name)) {
-        expect(ann.readOnlyHint, t.name).toBe(false);
-        // Silence would publish as destructive by spec default: every write decides.
-        expect(typeof ann.destructiveHint, t.name).toBe('boolean');
-        expect(ann.destructiveHint, t.name).toBe(DESTRUCTIVE.has(t.name));
-      } else {
-        expect(ann.readOnlyHint, t.name).toBe(true);
-        expect(ann.destructiveHint, t.name).not.toBe(true);
-      }
+      expect(ann.readOnlyHint, t.name).toBe(!WRITES.has(t.name));
+      if (WRITES.has(t.name)) expect(ann.destructiveHint, t.name).toBe(DESTRUCTIVE.has(t.name));
       expect(ann.openWorldHint, t.name).toBe(true);
     }
 
-    const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8')) as {
-      tools: { name: string; description: string }[];
-    };
-    const served = [...tools.map((t) => t.name), 'ht_healthcheck'].sort();
-    expect(manifest.tools.map((t) => t.name).sort()).toEqual(served);
-    for (const t of manifest.tools) expect(t.description.trim(), t.name).not.toBe('');
+    expect(checkManifestRoster({ root: ROOT, registered: [...tools, 'ht_healthcheck'] })).toEqual([]);
   });
 
   it('exactly the checkout, list delete, Order Ahead and refill tools are confirmation-gated', async () => {
     const { client } = fakeSite();
-    const h = await createTestHarness((s) => registerAll(s, client));
-    const { tools } = await h.client.listTools();
-    await h.close();
-    const gated = tools.filter((t) => 'confirmToken' in ((t.inputSchema.properties as object) ?? {})).map((t) => t.name).sort();
+    const tools = await listRegisteredTools((s) => registerAll(s, client));
+    const gated = tools.filter((t) => 'confirmToken' in (t.inputSchema?.properties ?? {})).map((t) => t.name).sort();
     expect(gated).toEqual([...GATED].sort());
   });
 });
@@ -219,13 +216,11 @@ describe('ht_start_checkout', () => {
   it('first call previews and writes nothing; the token call reserves and creates the draft', async () => {
     const { client, calls } = fakeSite();
     const h = await createTestHarness((s) => registerAll(s, client));
-    const preview = await h.callTool('ht_start_checkout', { window: SLOT.window.value });
-    const previewText = JSON.stringify(preview);
+    const preview = await confirmPreview(h, 'ht_start_checkout', { window: SLOT.window.value });
     expect(calls.some((c) => c.path.includes('/promising/v4/promises'))).toBe(false);
     expect(calls.some((c) => c.method === 'POST' && c.path === '/atlas/v1/checkout/v1/checkouts')).toBe(false);
-    expect(previewText).toContain('placesOrder');
-    const token = /"confirmToken"\s*:\s*"([^"]+)"/.exec(previewText.replace(/\\"/g, '"'))?.[1];
-    expect(token, previewText).toBeTruthy();
+    expect(JSON.stringify(preview)).toContain('placesOrder');
+    const token = preview.confirmToken;
 
     const done = await h.callTool('ht_start_checkout', { window: SLOT.window.value, confirmToken: token });
     await h.close();
@@ -271,8 +266,7 @@ describe('ht_start_checkout', () => {
   it('a token minted for one cart does not work after the cart changes', async () => {
     const { client, calls } = fakeSite();
     const h = await createTestHarness((s) => registerAll(s, client));
-    const preview = JSON.stringify(await h.callTool('ht_start_checkout', { window: SLOT.window.value })).replace(/\\"/g, '"');
-    const token = /"confirmToken"\s*:\s*"([^"]+)"/.exec(preview)![1];
+    const { confirmToken: token } = await confirmPreview(h, 'ht_start_checkout', { window: SLOT.window.value });
     await h.callTool('ht_add_to_cart', { items: [{ upc: '33' }] });
     const res = await h.callTool('ht_start_checkout', { window: SLOT.window.value, confirmToken: token });
     await h.close();
