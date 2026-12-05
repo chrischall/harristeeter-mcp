@@ -1,5 +1,1 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": ".", "noEmit": true },
-  "include": ["src", "tests"]
-}
+{ "extends": "@chrischall/mcp-utils/tsconfig/test.json" }
