@@ -12,12 +12,14 @@ yourself** on harristeeter.com. The MCP stops at a draft checkout with the real 
 
 harristeeter.com is Kroger's web platform behind Akamai bot protection, and it answers
 only a real browser. Every request therefore runs inside **your own signed-in harristeeter.com
-tab** through the [ContextMint Bridge](https://github.com/nullnet-app/contextmint-bridge/releases)
-extension (the fetchproxy bridge), reusing your session. There are no credentials to configure.
+tab** through the ContextMint Bridge extension (the fetchproxy bridge), reusing your session.
+There are no credentials to configure.
 
-1. Install the ContextMint Bridge extension and sign in at https://www.harristeeter.com.
+1. Install ContextMint Bridge — from the Chrome Web Store, or for Safari the App Store (both list
+   it as ContextMint Bridge); the [release zips](https://github.com/nullnet-app/contextmint-bridge/releases)
+   loaded unpacked remain the fallback — and sign in at https://www.harristeeter.com.
 2. Add the server (below) and call `ht_healthcheck`.
-3. Approve the pair code it shows in the extension popup, once.
+3. Approve the 8-digit pair code it shows in the extension popup, once.
 
 If a second browser also runs ContextMint Bridge, stderr will show a fresh pair code on every
 call even though the call succeeds. Don't approve those; that's the other browser being refused.
@@ -108,11 +110,11 @@ mean faking those signals, so the final click stays with you. See [docs/HT-API.m
 
 | Variable | Default | |
 |---|---|---|
-| `HARRISTEETER_WS_PORT` | `37149` | fetchproxy concentrator port, shared by the whole fleet. Change only if you know why. |
+| `HARRISTEETER_WS_PORT` | `FETCHPROXY_WS_PORT`, else `37149` | fetchproxy concentrator port, shared by the whole fleet. Change only if you know why. |
 | `KROGER_API_CLIENT_ID` / `KROGER_API_CLIENT_SECRET` | unset | Optional Kroger developer app: search and prices without the browser |
 | `HARRISTEETER_LOCATION_ID` | unset | 8-digit store id for bridge-free search (below a saved `ht_set_store` choice) |
 | `HARRISTEETER_STATE_DIR` | `~/.harristeeter-mcp` | Where the saved and remembered store are kept |
-| `HARRISTEETER_DEBUG` | unset | `1` for verbose bridge logging to stderr |
+| `HARRISTEETER_DEBUG` | unset | `1` (or `true`/`yes`/`on`) for bridge lifecycle logging to stderr |
 | `MCP_USER_TZ` | `America/New_York` | IANA zone sent with pickup-time requests |
 | `MCP_CONFIRM_MODE` | `ask-user` | `ask-user` (the model must get your OK in chat before using a token), `auto`, or `refuse` |
 | `MCP_CONFIRM_ELICITATION` | on | `off` skips the client's confirmation prompt even when it supports one |
