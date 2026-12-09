@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.1](https://github.com/chrischall/harristeeter-mcp/compare/v0.3.0...v0.3.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#21](https://github.com/chrischall/harristeeter-mcp/issues/21)) ([c0292a7](https://github.com/chrischall/harristeeter-mcp/commit/c0292a7992345049f7da2678ae2b367afc8e10d3))
+* **deps:** Bump @chrischall/mcp-utils from 3.13.1 to 3.13.2 in the production-dependencies group ([#25](https://github.com/chrischall/harristeeter-mcp/issues/25)) ([b9d0720](https://github.com/chrischall/harristeeter-mcp/commit/b9d07204cdde311da039924efb644b219e127815))
+* **deps:** Bump @chrischall/mcp-utils from 3.8.0 to 3.9.0 in the production-dependencies group ([#14](https://github.com/chrischall/harristeeter-mcp/issues/14)) ([794864c](https://github.com/chrischall/harristeeter-mcp/commit/794864c93a8a23375d7b9c694820130a33ebd941))
+* **deps:** Bump cross-spawn from 7.0.6 to 7.1.2 in the security group across 1 directory ([#23](https://github.com/chrischall/harristeeter-mcp/issues/23)) ([db9ffd1](https://github.com/chrischall/harristeeter-mcp/commit/db9ffd10c7fe6ab4364541ee5fd6cae457289bb2))
+* **deps:** bump mcp-utils to 3.13.1 and address 3.13 kit review follow-ups ([#24](https://github.com/chrischall/harristeeter-mcp/issues/24)) ([b66b475](https://github.com/chrischall/harristeeter-mcp/commit/b66b47577f9bf5b1de70d4f1cfdaddef61507fd3))
+
 ## [0.3.0](https://github.com/chrischall/harristeeter-mcp/compare/v0.2.0...v0.3.0) (2026-11-11)
 
 
