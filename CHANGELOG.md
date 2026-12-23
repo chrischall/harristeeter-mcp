@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.2](https://github.com/chrischall/harristeeter-mcp/compare/v0.3.1...v0.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#35](https://github.com/chrischall/harristeeter-mcp/issues/35)) ([155a6dc](https://github.com/chrischall/harristeeter-mcp/commit/155a6dc294014ca43146de6134db0807cd5816b0))
+* **deps:** Bump the production-dependencies group with 2 updates ([#33](https://github.com/chrischall/harristeeter-mcp/issues/33)) ([942137e](https://github.com/chrischall/harristeeter-mcp/commit/942137e63531ad3313555357d15210f6234351da))
+
 ## [0.3.1](https://github.com/chrischall/harristeeter-mcp/compare/v0.3.0...v0.3.1) (2026-12-16)
 
 
